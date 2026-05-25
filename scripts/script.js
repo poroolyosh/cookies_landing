@@ -73,3 +73,58 @@ document.getElementById("order-action").onclick = function() {
 
 
 }
+
+// Анимация при скролле (Intersection Observer)
+document.addEventListener('DOMContentLoaded', function() {
+  // Анимация заголовков
+  const titles = document.querySelectorAll('.common-title');
+  const titleObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  titles.forEach(title => titleObserver.observe(title));
+
+  // Анимация карточек товаров
+  const productsItems = document.querySelectorAll('.products-item');
+  const productsObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, index) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, index * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  productsItems.forEach(item => productsObserver.observe(item));
+
+  // Анимация секции "О нас"
+  const loveItems = document.querySelectorAll('.love-item-white, .love-item-image');
+  const loveObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.2 });
+
+  loveItems.forEach(item => loveObserver.observe(item));
+
+  // Анимация формы заказа
+  const orderBlock = document.querySelector('.order-block');
+  const orderObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.2 });
+
+  if (orderBlock) {
+    orderObserver.observe(orderBlock);
+  }
+});
