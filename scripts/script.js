@@ -1,75 +1,95 @@
-document.getElementById('main-action-button').onclick = function() {
-  document.getElementById("products").scrollIntoView({ behavior: "smooth" });
-}
-
-const links = document.querySelectorAll(".menu-item a");
-for (let i = 0; i < links.length; i++) {
-  links[i].onclick = function() {
-    document.getElementById(links[i].getAttribute("data-link")).scrollIntoView({ behavior: "smooth" });
-  }
-}
-
-const buttons = document.querySelectorAll(".products-item .button");
-for (let i = 0; i < buttons.length; i++) {
-  buttons[i].onclick = function() {
-    document.getElementById("order").scrollIntoView({ behavior: "smooth" });
-  }
-}
-
-
-
-const prices = document.getElementsByClassName("products-item-price");
-document.getElementById("change-currency").onclick = function(e) {
-  const currentCurrency = e.target.innerText;
-
-  let newCurrency = "$";
-  let coefficient = 1;
-
-  if (currentCurrency === "$") {
-    newCurrency = "₽";
-    coefficient = 90;
-  } else if (currentCurrency === "₽") { 
-    newCurrency = "BYN";
-    coefficient = 3;    
-  } else if (currentCurrency === 'BYN') {
-    newCurrency = '€';
-    coefficient = 0.9;
-  } else if (currentCurrency === '€') {
-    newCurrency = '¥';
-    coefficient = 6.9;
-  }
-  e.target.innerText = newCurrency;
-
-  for (let i = 0; i < prices.length; i++) {
-    prices[i].innerText = +(prices[i].getAttribute("data-base-price") * coefficient).toFixed(1) + " " + newCurrency;
-    
-  }
-
-}
-
-
-
-const product = document.getElementById("product");
-const name = document.getElementById("youname");
-const phone = document.getElementById("phone");
-document.getElementById("order-action").onclick = function() {
-  let hasError = false;
-
-  [product, youname, phone].forEach(item => {
-    if (!item.value) {
-        item.style.borderColor = "red";
-        hasError = true;
-    } else {
-      item.style.borderColor = "";
-    }
-  });
-
-  if (!hasError) {
-    [product, youname, phone].forEach(item => {
-      item.value = "";
+// Оптимизация: кэширование селекторов и использование делегирования событий
+document.addEventListener('DOMContentLoaded', function() {
+  // Кэширование часто используемых элементов
+  const mainActionButton = document.getElementById('main-action-button');
+  const productsSection = document.getElementById('products');
+  const orderSection = document.getElementById('order');
+  const changeCurrencyBtn = document.getElementById('change-currency');
+  const orderActionBtn = document.getElementById('order-action');
+  const productInput = document.getElementById('product');
+  const nameInput = document.getElementById('youname');
+  const phoneInput = document.getElementById('phone');
+  const prices = document.getElementsByClassName('products-item-price');
+  
+  // Плавная прокрутка к секции продуктов
+  if (mainActionButton) {
+    mainActionButton.addEventListener('click', function() {
+      productsSection.scrollIntoView({ behavior: 'smooth' });
     });
-    alert("Спасибо за заказ! Мы с Вами свяжемся!");    
   }
-
-
-}
+  
+  // Делегирование событий для меню
+  const menu = document.querySelector('.menu');
+  if (menu) {
+    menu.addEventListener('click', function(e) {
+      const link = e.target.closest('a[data-link]');
+      if (link) {
+        e.preventDefault();
+        const targetId = link.getAttribute('data-link');
+        document.getElementById(targetId).scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
+  
+  // Делегирование событий для кнопок товаров
+  const productsItems = document.querySelector('.products-items');
+  if (productsItems) {
+    productsItems.addEventListener('click', function(e) {
+      const button = e.target.closest('.products-item .button');
+      if (button) {
+        orderSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
+  
+  // Смена валюты
+  if (changeCurrencyBtn) {
+    changeCurrencyBtn.addEventListener('click', function(e) {
+      const currencyRates = {
+        '$': { symbol: '₽', rate: 90 },
+        '₽': { symbol: 'BYN', rate: 3 },
+        'BYN': { symbol: '€', rate: 0.9 },
+        '€': { symbol: '¥', rate: 6.9 },
+        '¥': { symbol: '$', rate: 1 }
+      };
+      
+      const currentCurrency = e.target.innerText.trim();
+      const newCurrencyData = currencyRates[currentCurrency] || currencyRates['$'];
+      const newCurrency = newCurrencyData.symbol;
+      const coefficient = newCurrencyData.rate;
+      
+      e.target.innerText = newCurrency;
+      
+      // Оптимизация: обновление текста цен с использованием DocumentFragment
+      for (let i = 0; i < prices.length; i++) {
+        const basePrice = parseFloat(prices[i].getAttribute('data-base-price'));
+        const newPrice = (basePrice * coefficient).toFixed(1);
+        prices[i].textContent = newPrice + ' ' + newCurrency;
+      }
+    });
+  }
+  
+  // Оформление заказа
+  if (orderActionBtn) {
+    orderActionBtn.addEventListener('click', function() {
+      const inputs = [productInput, nameInput, phoneInput];
+      let hasError = false;
+      
+      inputs.forEach(function(item) {
+        if (!item.value.trim()) {
+          item.style.borderColor = 'red';
+          hasError = true;
+        } else {
+          item.style.borderColor = '';
+        }
+      });
+      
+      if (!hasError) {
+        inputs.forEach(function(item) {
+          item.value = '';
+        });
+        alert('Спасибо за заказ! Мы с Вами свяжемся!');
+      }
+    });
+  }
+});

@@ -1,7 +1,7 @@
 * {
   margin: 0;
   padding: 0;
- }
+}
 
 *,
 *::before,
@@ -11,12 +11,18 @@
 
 @font-face {
   font-family: 'Steppe-Book';
-  src: url('../fonts/Steppe-Book.ttf');
+  src: url('../fonts/Steppe-Book.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Steppe-Book-ExtraBold';
-  src: url('../fonts/Steppe-ExtraBold.ttf');
+  src: url('../fonts/Steppe-ExtraBold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
 }
 
 body {
@@ -137,6 +143,15 @@ body {
 
 .menu-item a:hover {
   border-bottom: 2px solid white;
+}
+
+/* Оптимизация: использовать will-change для анимированных элементов */
+.currency {
+  will-change: transform, box-shadow;
+}
+
+.products-item-image img {
+  will-change: transform;
 }
 
 .main-content {
